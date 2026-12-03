@@ -444,6 +444,10 @@ func findAgy() string {
 	if p, ok := os.LookupEnv("ANTIGRAVITY_CLI_PATH"); ok {
 		// An explicit path is authoritative, even when it is wrong.
 		if st, err := os.Stat(p); err == nil && !st.IsDir() {
+			// agy runs in a temporary directory, so a relative path must be resolved now.
+			if abs, err := filepath.Abs(p); err == nil {
+				return abs
+			}
 			return p
 		}
 		return ""
