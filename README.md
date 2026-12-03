@@ -1,6 +1,6 @@
 # quota-cli
 
-一个命令行工具，汇总各家 AI 订阅的用量和剩余额度：**Claude**、**ChatGPT（Codex）**、**Command Code**、**Ollama Cloud**、**OpenCode Go**。
+一个命令行工具，汇总各家 AI 订阅的用量和剩余额度：**Claude**、**ChatGPT（Codex）**、**Command Code**、**Ollama Cloud**、**OpenCode Go**、**Google Antigravity（反重力）**。
 
 - 单个可执行文件，支持 Ubuntu / Windows（也能编译 macOS）。
 - `--json` 输出固定结构的 JSON，方便 agent 和脚本读取。
@@ -31,6 +31,19 @@ quota --json --png quota.png  # JSON 输出到 stdout，同时生成图片
 quota --providers claude,chatgpt
 quota --from-json saved.json --png quota.png   # 用保存的 JSON 重新出图
 ```
+
+### 选择显示哪些订阅
+
+`--providers` 决定查询和输出哪些服务（JSON、终端和图片都按它来），`--png-providers` 只决定图片里画哪些，JSON 仍然完整。两者写法相同，用逗号分隔：
+
+```bash
+quota --png quota.png --png-providers claude,antigravity   # 图片只画这两家，按这个顺序
+quota --png quota.png --png-providers -ollama,-opencode    # 除了这两家都画
+quota --png quota.png --png-providers configured           # 不画本机没登录的服务
+quota --providers configured --json                        # JSON 里也去掉没登录的
+```
+
+可用的名字：`claude`、`chatgpt`（也可写 `codex`）、`commandcode`、`ollama`、`opencode`、`antigravity`（也可写 `agy`、`反重力`）。前面加 `-` 表示排除，`configured` 表示只保留本机已登录的。想固定默认值，可以设环境变量 `QUOTA_PROVIDERS`、`QUOTA_PNG_PROVIDERS`，命令行参数优先。
 
 ### 图片风格
 
@@ -67,12 +80,14 @@ curl -fsSL https://raw.githubusercontent.com/wuhanhao456/quota-cli/main/skills/q
 | ChatGPT | Codex CLI 登录文件 `~/.codex/auth.json`（或 `$CODEX_HOME`） | `GET chatgpt.com/backend-api/wham/usage` | Codex 的 5 小时和每周额度、套餐、额外 credits |
 | Command Code | `cmd login` 保存的 `~/.commandcode/auth.json`，或 `COMMANDCODE_API_KEY` | `GET api.commandcode.ai/alpha/billing/credits`、`/subscriptions` | 5 小时、每周、月度美元额度，剩余额度，购买的 credits，套餐 |
 | Ollama Cloud | 环境变量 `OLLAMA_API_KEY`（在 https://ollama.com/settings/keys 生成） | `GET ollama.com/api/balance` | 旧版 Pro/Max 套餐：会话和每周用量百分比及重置时间。新套餐：当月包含额度的已用 / 剩余，重置时间。购买的余额 |
+| Antigravity（反重力） | 正在运行的 Antigravity 桌面版 / IDE（读本机语言服务），或者登录过一次的 `agy` CLI（可设 `ANTIGRAVITY_CLI_PATH`） | 本机 `127.0.0.1` 上的 `RetrieveUserQuotaSummary` / `GetUserStatus`；或运行 `agy -p /usage --output-format json`（agy 1.1.11+，不消耗额度） | Gemini 和 Claude + GPT 两个额度池的 5 小时、每周用量百分比和重置时间；桌面版还会给出账号和套餐 |
 | OpenCode Go | opencode 的登录（`opencode auth login` 选 OpenCode Go，存在 `~/.local/share/opencode/opencode.db`，旧版是同目录的 `auth.json`），或环境变量 `OPENCODE_API_KEY` | `GET opencode.ai/zen/go/v1/usage` | 5 小时、每周、每月额度的用量百分比和重置时间 |
 
 说明：
 
 - 这些接口大多没有公开文档（取数方式参考了 [CodexBar](https://github.com/steipete/CodexBar)），服务方改接口后可能需要更新。
 - ChatGPT 网页版的聊天次数限制没有接口可查，这里显示的是 Codex 额度。
+- Antigravity 在服务器上要靠 `agy` 出数，每次会启动一次 agy，可能要 10 到 60 秒；只需要它的数据时可以 `--providers antigravity`。`ANTIGRAVITY_SOURCE=local` 或 `cli` 可以只用其中一种来源。
 - macOS 上 Claude Code 把 token 存在钥匙串里，需要自己设置 `CLAUDE_OAUTH_TOKEN`。
 - token 过期时工具会提示你运行一次对应的 CLI（`claude` / `codex`）来刷新，不会自己刷新，避免把那些工具的登录弄失效。
 
@@ -84,7 +99,7 @@ curl -fsSL https://raw.githubusercontent.com/wuhanhao456/quota-cli/main/skills/q
   "generated_at": "2026-10-20T07:45:00Z",
   "providers": [
     {
-      "provider": "claude",            // claude | chatgpt | commandcode | ollama | opencode
+      "provider": "claude",            // claude | chatgpt | commandcode | ollama | opencode | antigravity
       "name": "Claude",
       "status": "ok",                  // ok | unconfigured | error
       "plan": "Max",

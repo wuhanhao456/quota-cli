@@ -91,6 +91,24 @@ Or put the key in `~/.hermes/.env` as `OPENCODE_API_KEY=...`. The usage shows 5-
 and monthly percentages; OpenCode Go does not report dollar amounts. Zen pay-as-you-go balance
 is not covered.
 
+## Antigravity (反重力)
+
+Google Antigravity has no public usage API. `quota` reads the quota from what is already signed in
+on the Hermes machine, in this order:
+
+1. **A running Antigravity app or IDE** (desktop): its local language server answers on 127.0.0.1.
+   Nothing to configure; just keep Antigravity open and signed in.
+2. **The `agy` CLI** (works on a headless Ubuntu server): install the Antigravity CLI from
+   https://antigravity.google, run `agy` once in a terminal as the Hermes user and sign in with
+   Google. `quota` then runs `agy -p /usage --output-format json` (agy 1.1.11 or later), which
+   does not send a model prompt or use quota. Set `ANTIGRAVITY_CLI_PATH=/path/to/agy` in
+   `~/.hermes/.env` if `agy` is not on PATH. This start-up can take 10–60 s.
+
+`ANTIGRAVITY_SOURCE=local` or `ANTIGRAVITY_SOURCE=cli` restricts it to one of the two.
+The windows are the two pools shown in Antigravity's Model Quota page: `Gemini` and
+`Claude + GPT`, each with a 5-hour and a weekly limit (Starter plans may only have weekly).
+The `agy` report has no account email or plan name.
+
 ## Troubleshooting
 
 | Error text | Fix |
@@ -102,4 +120,6 @@ is not covered.
 | `set OLLAMA_API_KEY` | Add the key to `~/.hermes/.env`. |
 | `no OpenCode Go key found` | `opencode auth login` (OpenCode Go) or set `OPENCODE_API_KEY`. |
 | `no OpenCode Go usage in the response` | The key's workspace has no Go subscription; use a key from the subscribed workspace. |
+| `Antigravity is not running and the agy CLI was not found` | Install `agy` and sign in once, or set `ANTIGRAVITY_CLI_PATH`. |
+| `agy usage report failed` / `timed out` | Run `agy` in a terminal as the Hermes user and sign in again; update agy (needs 1.1.11+). |
 | `unexpected response` | The service changed its API; update `quota`. |

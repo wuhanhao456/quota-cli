@@ -122,6 +122,7 @@ var accents = map[string]string{
 	"commandcode": "#8B7CF6",
 	"ollama":      "#5B6478",
 	"opencode":    "#3D4451",
+	"antigravity": "#E8710A",
 }
 
 // Grey brand colours vanish on the night sky, so lift them there.
