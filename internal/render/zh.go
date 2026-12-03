@@ -13,6 +13,7 @@ var zhLabels = map[string]string{
 	"Weekly (all models)":    "每周（全部模型）",
 	"Weekly (OAuth apps)":    "每周（OAuth 应用）",
 	"Monthly":                "每月",
+	"Daily":                  "每日",
 	"Monthly credits":        "每月额度",
 	"Monthly included usage": "每月包含用量",
 	"Extra usage (monthly)":  "额外用量（每月）",

@@ -250,6 +250,9 @@ func TestOllamaLegacy(t *testing.T) {
 
 func TestUnconfigured(t *testing.T) {
 	fakeHome(t, nil)
+	t.Setenv("ANTIGRAVITY_SOURCE", "")
+	t.Setenv("ANTIGRAVITY_CLI_PATH", "")
+	stubAntigravity(t, nil, nil)
 	for _, p := range All() {
 		if r := Run(context.Background(), http.DefaultClient, p); r.Status != "unconfigured" || r.Error == "" {
 			t.Errorf("%s: %+v", p.ID, r)

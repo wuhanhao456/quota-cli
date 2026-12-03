@@ -1,5 +1,5 @@
 // Command quota collects subscription usage and remaining quota for Claude, ChatGPT (Codex),
-// Command Code, Ollama Cloud and OpenCode Go, using credentials already on this machine.
+// Command Code, Ollama Cloud, OpenCode Go and Google Antigravity, using logins already on this machine.
 package main
 
 import (
@@ -27,7 +27,8 @@ func run() int {
 	var (
 		asJSON   = flag.Bool("json", false, "print machine-readable JSON (for agents and scripts)")
 		pngPath  = flag.String("png", "", "also render a dashboard image to this PNG file")
-		only     = flag.String("providers", "", "comma-separated subset: "+ids())
+		only     = flag.String("providers", env("QUOTA_PROVIDERS", ""), "providers to query and show, comma-separated: "+ids()+`; "-id" leaves one out, "configured" hides ones not logged in here [$QUOTA_PROVIDERS]`)
+		pngOnly  = flag.String("png-providers", env("QUOTA_PNG_PROVIDERS", ""), "providers to draw in the image only (same syntax as --providers); default: the same as the output [$QUOTA_PNG_PROVIDERS]")
 		timeout  = flag.Duration("timeout", 20*time.Second, "per-request timeout")
 		fromJSON = flag.String("from-json", "", "render a previously saved JSON report instead of fetching")
 		showVer  = flag.Bool("version", false, "print version and exit")
@@ -46,6 +47,17 @@ func run() int {
 		return 0
 	}
 
+	sel, err := parseSelection(*only)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "quota:", err)
+		return 2
+	}
+	pngSel, err := parseSelection(*pngOnly)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "quota: --png-providers:", err)
+		return 2
+	}
+
 	var out render.Output
 	if *fromJSON != "" {
 		b, err := os.ReadFile(*fromJSON)
@@ -57,13 +69,14 @@ func run() int {
 			return 2
 		}
 	} else {
-		selected, err := selectProviders(*only)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "quota:", err)
+		selected := sel.providers()
+		if len(selected) == 0 {
+			fmt.Fprintln(os.Stderr, "quota: --providers selects nothing")
 			return 2
 		}
 		out = render.NewOutput(fetchAll(selected, *timeout))
 	}
+	out.Providers = sel.reports(out.Providers)
 
 	if *asJSON {
 		if err := render.JSON(os.Stdout, out); err != nil {
@@ -74,7 +87,13 @@ func run() int {
 		render.Text(os.Stdout, out)
 	}
 	if *pngPath != "" {
-		if err := render.PNG(*pngPath, out, render.Persona{Avatar: *avatar, Name: *persona, Tagline: *tagline, Theme: *theme}); err != nil {
+		img := out
+		img.Providers = pngSel.reports(out.Providers)
+		if len(img.Providers) == 0 {
+			fmt.Fprintln(os.Stderr, "quota: --png-providers leaves nothing to draw")
+			return 2
+		}
+		if err := render.PNG(*pngPath, img, render.Persona{Avatar: *avatar, Name: *persona, Tagline: *tagline, Theme: *theme}); err != nil {
 			fmt.Fprintln(os.Stderr, "quota: writing image:", err)
 			return 1
 		}
@@ -107,40 +126,13 @@ func fetchAll(ps []provider.Provider, timeout time.Duration) []provider.Report {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			ctx, cancel := context.WithTimeout(context.Background(), timeout)
+			ctx, cancel := context.WithTimeout(context.Background(), max(timeout, p.MinTimeout))
 			defer cancel()
 			reports[i] = provider.Run(ctx, client, p)
 		}()
 	}
 	wg.Wait()
 	return reports
-}
-
-func selectProviders(list string) ([]provider.Provider, error) {
-	all := provider.All()
-	if strings.TrimSpace(list) == "" {
-		return all, nil
-	}
-	var out []provider.Provider
-	for _, id := range strings.Split(list, ",") {
-		id = strings.ToLower(strings.TrimSpace(id))
-		if id == "codex" || id == "openai" {
-			id = "chatgpt"
-		}
-		if id == "opencode-go" || id == "opencodego" {
-			id = "opencode"
-		}
-		found := false
-		for _, p := range all {
-			if p.ID == id {
-				out, found = append(out, p), true
-			}
-		}
-		if !found {
-			return nil, fmt.Errorf("unknown provider %q (known: %s)", id, ids())
-		}
-	}
-	return out, nil
 }
 
 func ids() string {

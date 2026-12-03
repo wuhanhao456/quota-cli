@@ -18,6 +18,12 @@
       {"id":"monthly","label":"Monthly credits","used_percent":30,"used":21,"limit":70,"remaining":49,"unit":"usd","resets_at":"2026-11-01T00:00:00Z"}],
      "details":[{"label":"Purchased credits","value":"$5.00"}]},
     {"provider":"ollama","name":"Ollama Cloud","status":"unconfigured","source":"api-key","fetched_at":"2026-10-20T07:45:00Z","windows":[],
-     "error":"set OLLAMA_API_KEY (create one at https://ollama.com/settings/keys)"}
+     "error":"set OLLAMA_API_KEY (create one at https://ollama.com/settings/keys)"},
+    {"provider":"antigravity","name":"Antigravity","status":"ok","plan":"Google AI Pro","source":"agy","fetched_at":"2026-10-20T07:45:00Z",
+     "windows":[
+      {"id":"gemini_5h","label":"Gemini Session (5h)","used_percent":18,"unit":"percent","resets_at":"2026-10-20T10:12:00Z"},
+      {"id":"gemini_weekly","label":"Gemini Weekly","used_percent":41,"unit":"percent","resets_at":"2026-10-24T03:00:00Z"},
+      {"id":"3p_5h","label":"Claude + GPT Session (5h)","used_percent":62,"unit":"percent","resets_at":"2026-10-20T09:30:00Z"},
+      {"id":"3p_weekly","label":"Claude + GPT Weekly","used_percent":55,"unit":"percent","resets_at":"2026-10-24T03:00:00Z"}]}
   ]
 }

@@ -53,6 +53,8 @@ type Provider struct {
 	ID    string
 	Name  string
 	Fetch func(ctx context.Context, c *http.Client) (*Report, error)
+	// MinTimeout raises the per-provider deadline for sources that start a local process.
+	MinTimeout time.Duration
 }
 
 // ErrUnconfigured marks a provider whose credentials are not present on this machine.
@@ -70,6 +72,7 @@ func All() []Provider {
 		{ID: "commandcode", Name: "Command Code", Fetch: fetchCommandCode},
 		{ID: "ollama", Name: "Ollama Cloud", Fetch: fetchOllama},
 		{ID: "opencode", Name: "OpenCode Go", Fetch: fetchOpenCode},
+		{ID: "antigravity", Name: "Antigravity", Fetch: fetchAntigravity, MinTimeout: antigravityTimeout},
 	}
 }
 
